@@ -1,339 +1,258 @@
 ---
-order: 2
-title: express-1-初始化
-date: 2026-10-18
-updated: 2026-10-31
-history:
-  - 2026-10-27 更新swagger文档配置到代码外侧的方法
-  - 2026-10-31 重新初始化项目(前后端分离),补充express初始化的部分
-category: 后端
-tags: [express]
-description: 记录express初次体验
-keywords: express
+order: 1
+title: Hello world
+date: 2026-10-04
+category: 随笔
+tags: [blog, markdown]
+description: 一个使用 Vue 3、Vite 等现代前端技术栈构建的个人博客项目，包含 Markdown 渲染、代码高亮、数学公式支持等功能，也支持一些自定义组件
+keywords: 个人博客, Vue 3
 ---
 
-## 一、初始化项目
+# Hello World
 
-### 1. 初始化JavaScript项目
+## 前言
+
+- 还是照常先来一次`hello world`,庆祝这个博客完工(或许以后会做一些小组件之类的)，这个博客，我开发了四个星期左右，2026-09-06一直做到2026-10-04，挺长时间，也学了不少
+- vue的特性用的不多，`{{插值}}`,`v-if`,`v-for`,`v-bind`用了一些，其他的不怎么用，作为新手，还是偏向于写ts(js)，一开始用js开发，但是代码类型不清，也没配置代码规范工具，写起来快，但是可读性一般，用ts后，有一套配套代码工具，而且初始化vue项目都一键配置好了，挺方便
+- 也用AI辅助开发了，总共8500行左右的代码，其中15%左右是AI写的，主要集中在CSS的颜色样式和媒体查询，这两个我写的真不如它，反正只是调颜色和大小，让它做不影响什么，还有一些功能的快速开发也是它做的，代码我都读一遍，学会了之后，再照着写一遍，挺有收获
+
+- 功能介绍:
+  1. md->html:依赖于markdown-it
+  2. ssg:依赖于vite-ssg以及vue-router
+  3. 语法高亮:依赖于shiki
+  4. katex:依赖于md-it的katex插件
+  5. 提示块:依赖于 @mdit/plugin-container
+  6. 评论区:依赖于giscus
+  7. 搜索:依赖于minisearch
+  8. 音乐:原生HTMLAudioElement
+  9. 灯箱:原生dialog实现
+
+---
+
+## 功能测试
+
+### 标准 Markdown
+
+除上述组件外，基础语法照常可用。
+
+- 无序列表项一
+- 无序列表项二
+
+1. 有序列表项一
+2. 有序列表项二
+
+> 普通引用块仍然可用，不参与任何组件管线。
+
+行内 `code`、**加粗**、_斜体_、[链接](/post/post-1) 都是标准行为。
+
+```js
+// 普通代码块走 shiki 编译期高亮，不进组件管线
+const greeting = 'hello'
+```
+
+### 行内语法
+
+按 <kbd>Ctrl</kbd> + <kbd>C</kbd> 复制，当前版本 <span class="badge">v1.0</span>，其中编译期是关键。
+
+按键与徽章直接用原生 HTML（`<kbd>`、`<span class="badge">`）。行内语法可出现在列表、标题等任何位置，但不作用于代码块内部。
+
+---
+
+### 提示块
+
+容器名即等级（`tip` / `info` / `warning` / `danger`），四级共用同一套外壳；名称之后可跟可选标题，省略时回落各等级的默认文案。
+
+::: tip 提示
+标题可省略，省略时用各等级的默认文案。
+:::
+
+::: info 信息
+省略标题时回落到各等级默认文案（Tip / Info / Warning / Error）。
+:::
+
+::: warning 警告
+标题也可以自己写，会覆盖默认文案。
+:::
+
+::: danger 错误
+外壳结构由编译期直出，样式在 content.css。
+:::
+
+块内正文走正常 markdown 渲染，**加粗**、`行内代码`、列表都照常生效。
+
+---
+
+### 目录树
+
+语法是 `::: filetree` 容器，块内复用 Markdown 无序列表，缩进即层级，名称尾部带 `/` 表示目录，`|` 后接可选注释。
+
+::: filetree
+- docs/ | 内容目录
+  - post-1.md
+  - post-2.md
+  - post-3.md
+- src/
+  - node/ | 编译期
+    - plugins/
+  - components/ | 运行期
+- vite.config.ts | 构建配置
+:::
+
+---
+
+### 终端
+
+标准围栏代码块，语言名 `console`，以 `$ ` 开头的行按命令渲染，其余按输出渲染。
 
 ```console
-$ npm init
-
-package name: (server) spback
-version: (1.0.0)
-description: serverPanel backend
-entry point: (index.js)
-test command: test
-git repository:
-keywords: serverPanel
-author: Cnkrru
-license: (ISC) MIT
-type: (commonjs) module
-```
-
-这里笔者只取了需要自己填写的配置
-
-1. 包名
-2. 版本号
-3. 描述
-4. 入口文件
-5. 测试指令(这个后续增添编辑器有提示)
-6. git仓库(留空)
-7. 关键词
-8. 作者
-9. 开源协议
-10. 类型(这里笔者选的是ESM,CommonJs现在大家不怎么用)
-
-- 生成的配置文件
-
-```json
-{
-  "name": "spback",
-  "version": "1.0.0",
-  "description": "serverPanel backend",
-  "main": "index.js",
-  "scripts": {
-    "test": "test"
-  },
-  "keywords": ["serverPanel"],
-  "author": "Cnkrru",
-  "license": "MIT",
-  "type": "module"
-}
-```
-
-### 2. 安装typescript
-
-```sh
-npm install typescript
-```
-
-::: tip
-看个人情况，不喜欢写ts，不用也挺好
-:::
-
-### 3. 初始化ts配置并简单修改一下
-
-```sh
-npx tsc --init
-```
-
-- 会在根目录生成tsconfig.json
-- "rootDir": "./src"
-- "outDir": "./dist"
-  - 这两个注释解开,源码目录以及构建产物输出目录
-- "lib": ["esnext"]
-- "types": ["node"]
-  - 这两个注释解开,限定环境为node，不导入DOM库
-
-### 4. 安装express
-
-```sh
-npm install express                                 // 安装express
-npm install --save-dev @types/express @types/node   // 安装express的类型
-```
-
-### 5. 修改`package.json`
-
-```diff
-- "main": "index.js"
-+ "main": "dist/index.js"
-```
-
-```diff
-- "test": "test"
-+ "build": "tsc",
-+ "start": "node dist/index.js",
-+ "dev": "tsc --watch"
+$ npm run build
+[vite-ssg] Rendering Pages... (10)
+[vite-ssg] Build finished.
 ```
 
 ---
 
-## 二、hello world
+### 折叠块
 
-### 1. 在`src`文件夹下创建`index.ts`
+语法是 `::: details` 容器，名称后的参数作标题，块内按 Markdown 渲染。
 
-```ts
-import express from 'express'
-// express请求体和返回体的数据类型
-import type { Request, Response } from 'express'
-
-// 创建expressAPP实例
-const app = express()
-// 实例在3000端口运行
-const port = 3000
-// get接口，helloworld
-app.get('/', (req: Request, res: Response) => {
-  res.send('Hello World!')
-})
-
-// 监听端口(这个必须放到最后)
-app.listen(port, () => {
-  console.log(`Server running at http://localhost:${port}`)
-})
-```
-
-### 2. 运行项目
-
-```sh
-npm start // 在package.json里配置了start命令
-```
+::: details 点开看内容
+折叠块里的 **Markdown 会正常渲染**，换行同样保留。
+:::
 
 ---
 
-## 三、热重载
+### 流程
 
-### 1. 安装tsx
+语法是 `::: flow` 容器，每行「节点 | 可选说明」，节点之间自动画箭头。
 
-- 官网文档地址:[https://tsx.hirok.io/](https://tsx.hirok.io/)
-
-```sh
-npm install -D tsx
-```
-
-::: info
-- node的增强,直接将node指令的`node`替换成`tsx`即可
-- 支持热重载(watch模式),自动重新运行更新的ts文件
-- 支持直接运行ts文件,而不需要编译为js再运行
-- 通过`npx`执行
+::: flow
+读取 md | docs/*.md
+编译期插件 | 拦截容器直出 HTML
+生成 SFC | .cache/*.vue
+渲染页面 | vite-ssg 预渲染
 :::
-
-- npx官方文档地址:[https://docs.npmjs.com/cli/v12/commands/npx](https://docs.npmjs.com/cli/v12/commands/npx)
-
-### 2. 修改`package.json`
-
-```diff
-- "dev": "tsc --watch"
-+ "dev": "tsx watch src/index.ts"
-```
 
 ---
 
-## 四、配置swaggerAPI文档
+### 时间线
 
-::: tip
-非必须，只是笔者自己挺喜欢这个文档
+语法是 `::: timeline` 容器，每行「时间 | 标题 | 描述（可省略）」，竖线由 CSS 绘制。
 
-- 菜鸟教程swagger文档:[https://www.runoob.com/swagger/swagger-tutorial.html](https://www.runoob.com/swagger/swagger-tutorial.html)
-
-- 笔者第一个express项目后来不用swagger文档了，改用vitepress了，暂时不想学OpenAPI的语法
+::: timeline
+2024-01 | 立项 | 确定技术选型
+2025-06 | 原型 | 打通编译期直出
+2026-10 | 移植 | 写作组件并入 blog
 :::
 
-### 1. 安装依赖
+---
 
-::: tip
-如果不想yaml注释写到代码内部，请看后续步骤，不要现在跟着操作
+### 步骤
+
+语法是 `::: steps` 容器，每行「标题 | 描述（可省略）」，序号由编译期自动生成，不写进内容里。
+
+::: steps
+写文档 | 在 docs/ 下新增 md
+跑构建 | npm run build
+看效果 | 打开对应的文章页
 :::
 
-```sh
-npm install swagger-jsdoc swagger-ui-express
-npm install -D @types/swagger-jsdoc @types/swagger-ui-express
+---
+
+### 选项卡
+
+语法是 `::: tabs` 容器，用 `@tab 标签名` 分节；解析交给 @mdit/plugin-tab，产物仍是纯 CSS radio 切换，面板内容按 Markdown 渲染。
+
+::: tabs
+@tab 现象
+站内切换文章时，正文先空白、闪一下才出现。
+@tab 原因
+正文来自按文章拆分的独立 chunk，到达前无内容可渲染。
+@tab 做法
+在视口内的站内链接上提前预取对应 chunk。
+:::
+
+---
+
+### 代码组
+
+语法是 `::: code-group` 容器，块内直接写带 `[标签]` 的围栏代码块（VitePress 写法），标签省略时用语言名；每块按语言走 shiki 编译期高亮。
+
+::: code-group
+```bash [npm]
+npm run build
 ```
-
-### 2. 创建配置文件
-
-```ts
-import swaggerJsdoc from 'swagger-jsdoc'
-
-const options: swaggerJsdoc.Options = {
-  definition: {
-    openapi: '3.0.0',
-    info: {
-      title: 'My API',
-      version: '1.0.0',
-      description: 'Express + TypeScript API 文档',
-    },
-    servers: [
-      {
-        url: 'http://localhost:3000',
-        description: '开发服务器',
-      },
-    ],
-  },
-  // 告诉 swagger-jsdoc 去哪些文件里找注释
-  apis: ['./src/routes/*.ts', './src/index.ts'],
-}
-
-export const swaggerSpec = swaggerJsdoc(options)
+```bash [pnpm]
+pnpm build
 ```
-
-### 3. 修改index.ts
-
-- 导入swagger库，导入配置文件
-
-```ts
-// 导入swaggerAPI文档相关文件
-import swaggerUi from 'swagger-ui-express'
-import { swaggerSpec } from './doc.js'
+```ts [vite.config.ts]
+export default defineConfig({ title: 'blog' })
 ```
+:::
 
-- 挂载swagger中间件
+---
 
-```ts
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec))
-```
+### 问答
 
-- 写swagger注释
+语法是 `::: qa` 容器，每行「问题 | 答案」，答案默认折叠，点击问题展开。
 
-```ts
-/**
- * @swagger
- * /:
- *   get:
- *     summary: 根路径问候
- *     description: 返回一个固定的 Hello World 字符串，用于验证服务是否正常运行。
- *     tags: [Default]
- *     responses:
- *       200:
- *         description: 纯文本问候语
- *         content:
- *           text/plain:
- *             schema:
- *               type: string
- *               example: Hello World!
- */
-app.get('/', (req: Request, res: Response) => {
-  res.send('Hello World!')
-})
-```
+::: qa
+为什么把渲染放在编译期 | 首屏直出 HTML，SEO 友好，且客户端不需要模板渲染
+写作组件会不会增大包体积 | 不会，它们只产出 HTML，样式集中在 content.css
+:::
 
-- 访问地址
+---
 
-```console
-http://localhost:3000/api-docs/
-```
+### 对比栏
 
-- 最终效果
-  ![swagger文档图](https://cdn.jsdelivr.net/gh/cnkrru/static/blog/postImg/post-1/swagger.png)
+语法是 `::: compare` 容器，用 `@tab 栏标题` 分节，栏内每行一个条目。
 
-### 4. 将swagger的文档与代码文件分离
+::: compare
+@tab 编译期渲染
+首屏直出 HTML
+SEO 友好
+改内容需要重新构建
+@tab 运行时渲染
+首屏依赖 JS
+SEO 需额外处理
+改内容无需构建
+:::
 
-- 由于swagger文档一般过长，与代码写一块儿的话，代码可读性太差了，所以这里改配置，将文档独立出来
+---
 
-#### 1. 更新依赖
+### 引用卡
 
-```console
-npm install yaml
-npm uninstall swagger-jsdoc
-```
+语法是 `::: quote` 容器，第一行为内容，之后「作者 | 出处」一行可省略。
 
-#### 2. 将文档写到独立的yaml文件
+::: quote
+任何可以用编译期解决的问题，都不应该留给运行时。
+设计原则 | 项目手册
+:::
 
-1. 把原本写在代码里的文档去掉
-2. 创建`docs/`文件夹(自己想放哪里都无所谓)
-3. 写yaml文档
+::: quote
+没有署名行也可以，只写内容即可。
+:::
 
-```yaml
-/me:
-  get:
-    tags: [Auth]
-    security:
-      - bearerAuth: [] # 复用 components 里的 bearer 定义
-    responses:
-      '200':
-        description: 当前用户信息
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/User' # 复用公共 schema
-```
+---
 
-#### 3. 修改原本的ts代码
+### diff 代码块
 
-- 删除doc.ts
-- index.ts
+标准围栏代码块，语言名 `diff`，块内按 git 的标准 unified diff 写：`diff --git` / `index` / `---` / `+++` 是文件头，`@@ -l,s +l,s @@` 是块头，行首 `+` 为新增、`-` 为删除、一个空格开头为上下文。符号保留在行内，复制出来仍是可直接应用的 diff。
 
 ```diff
-@@ 导入区 @@
--import { fileURLToPath } from 'node:url';
--import { swaggerSpec } from './doc.js';
-+import { readFileSync } from 'node:fs';
-+import { parse } from 'yaml';
+diff --git a/src/node/plugins/diff.ts b/src/node/plugins/diff.ts
+index 4b1c9f2..8d3e5a7 100644
+--- a/src/node/plugins/diff.ts
++++ b/src/node/plugins/diff.ts
+@@ -22,7 +22,6 @@
+-// 符号列与正文列分开，主题层可把符号列钉成窄列
+-const DIFF_LINE = (cls: string, sign: string, text: string): string =>
+-  `<span class="diff-line ${cls}"><span class="diff-sign">${sign}</span><span class="diff-text">${text}</span></span>`
++// 符号不拆列，整行连符号一起转义，复制出来仍是合法 diff
++const DIFF_LINE = (cls: string, text: string): string =>
++  `<span class="diff-line ${cls}">${text}</span>`
 
-@@ webDir 之后新增 @@
-+// OpenAPI 契约与源码分离，路径基于当前模块解析，不依赖启动目录
-+const swaggerSpec = parse(readFileSync(new URL('../docs/openapi.yaml', import.meta.url), 'utf8'));
-
-@@ Swagger 挂载 @@
--app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
-+// Swagger UI：接口默认折叠、隐藏 Models、刷新后保留 token
-+app.use(
-+  '/api-docs',
-+  swaggerUi.serve,
-+  swaggerUi.setup(swaggerSpec, {
-+    customSiteTitle: 'Express API 文档',
-+    swaggerOptions: {
-+      docExpansion: 'none',
-+      defaultModelsExpandDepth: -1,
-+      persistAuthorization: true,
-+      filter: true,
-+      tryItOutEnabled: true,
-+      displayRequestDuration: true,
-+    },
-+  }),
-+);
+ // 块外壳：顶栏 + 行流
 ```
 
-::: info
-这两步直接把原本doc.ts的配置去掉，在中间件挂载时配置swagger
-:::
+---

@@ -65,6 +65,17 @@ export const createMdInstance = (): InstanceType<typeof MarkdownIt> => {
     .use(tasklist)
     .use(katex)
 
+  // 行内代码里的 {{ }} 会被 Vue 模板当成插值编译，实体转义后按原文输出
+  // 只处理 code_inline，围栏代码块在 codeShell 里已有 v-pre，不受影响
+  md.renderer.rules.code_inline = (tokens, idx, _options, _env, self) => {
+    const token = tokens[idx]!
+    const content = md.utils
+      .escapeHtml(token.content)
+      .replace(/\{\{/g, '&#123;&#123;')
+      .replace(/\}\}/g, '&#125;&#125;')
+    return `<code${self.renderAttrs(token)}>${content}</code>`
+  }
+
   // 单段代码高亮：组件内嵌代码与普通代码块共用
   const highlight = (codeText: string, codeLang: string): string => {
     const body = codeText.replace(/\n+$/, '')

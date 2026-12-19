@@ -1,127 +1,53 @@
 ---
-order: 10
-title: express-4-后端接口
-date: 2026-11-04
-category: 后端
-tags: [express, serverPanel]
-description: 记录express项目第一次接口实现
-keywords: express
+order: 9
+title: 东电-1-面包店
+date: 2026-11-22
+category: 随笔
+tags: [东电]
+description: 记录在东电上大学的一些事情
+keywords: 东北电力大学
 ---
 
 ## 简介
+简单记录一些关于东电(东北电力大学)旁边两家面包店的事情
 
-笔者也是第一次写后端接口，水平不行，可能写的不优雅，第一次，能跑通就行
+## 详细
+东电新老校区中间的区域，两家面包店挺好，一个叫"二元面包店",一个叫"甜品格格"
 
-第一个接口笔者准备用`systeminfomation`库获取电脑信息，交给前端渲染出来
+两家都不错，没什么高下之分
 
-## 简单示例
+二元店的面包貌似最低价是二元，不过都不算贵，品类也挺丰富，回来拍张照片记录一下
 
-- 在`src/index.ts`直接写一个简单接口
+甜品格格那家店装修好一些，品类也挺丰富，之后也拍张照片记录一下
 
-```ts
-app.get('/hello', (_req, res) => {
-  res.json('hello world')
-})
-```
+最开始去的是甜品格格那家，好像买了两组蛋挞和一盒蝴蝶状的饼干，都挺好吃，蛋挞的鸡蛋味不太明显(和二元店比)，可能被其他味道盖住了，蝴蝶状的饼干，头两回吃感觉挺不错，但是感觉吃多了就有点腻了
 
-然后访问:
+后来有一段时间中午懒得去食堂吃饭，又不想点外卖，就去试了试二元店的面包，这个店装修简单，面包味道都不错，第一次吃这个店的蛋挞，有一种比较浓的蛋味儿，和以前吃过的感觉不一样，每次去买俩面包，花个7块左右，感觉也还行，不过后来感觉面包实在不顶饿，去的少了
 
-```console
-http://localhost:3000/hello
-```
+把面包当午饭那段时间，几乎天天去二元面包店，那家老板后来认识我了，有时候卖我面包还会顺带多拿一个，人很热情
 
-返回数据
+有一次晚上，忘记什么事，感觉很难过，快哭出来了，就去新老交界买吃的，去到甜品格格那一家，忘记买了什么，只记得那个店员大概看出来我很难过，我买完东西，她问我要不要麻薯(一种甜点)，免费送我俩，当时并没有要，不过心里觉得她人挺好，心里也好受些
 
-```json
-"hello world"
-```
+这两天又去甜品格格那家，店员问我要不要蛋糕的边角料，有一大包，我问价格，人家说大约两块吧，当时挺震惊的，她算了一下，8块一斤，最后收了我3块8，确实挺好的，感觉抵得上两个面包的量，但是价格却很便宜，而且也不会说有卫生问题之类的，那家店我记得外面能看到做蛋糕的地方的全貌
 
-## 具体步骤
+暂时就记录到这里，文笔不咋样，长这么大语文没好过
 
-### 1. 用systeminformation库获取数据
+现在时常觉得“仗义每是屠狗辈，负心多是读书人”这句话挺对的
 
-笔者先在`test/`下尝试了这个库，关于这个库的详细内容，请看以下文档学习
+倒不是谁对谁错，谁好谁坏，读书人，这里只谈个人理解，读书读多了，事事都要权衡利弊，凡事都像是做交易，倒00不如“屠狗辈”真性情
 
-- 官方文档:[](<>)
-- 笔者笔记;[](<>)
-- 代码示例,`src/servers/sysinfo.ts`
+:::tip
+这里不是说“读书人”是错的，“屠狗辈”是对的
 
-```ts
-import si from 'systeminformation'
-import os from 'os'
+个人认为，权衡利弊在解决问题时快速有效，“仗义”可能误事
 
-export const getCpuInfo = async () => {
-  const cpuDate = await si.cpu()
-  const cpuBrand = cpuDate.brand
-  const cpuCores = cpuDate.cores
+但是人又不能只看利益
 
-  const load = await si.currentLoad()
-  const cpuLoad = load.currentLoad
-  return { cpuBrand, cpuCores, cpuLoad }
-}
-```
+其实遇到的事情多了后，我也慢慢意识到:人们总是用可以量化的东西来评判人的全部，而时常忽略那些难以量化的部分(或许是可量化的来代替了)
 
-::: tip
-这里只展示笔者写的其中一个函数,函数写法大家不管是具名函数还是我这种箭头函数都差不多，笔者用箭头函数只是个人习惯，这个文件都是功能实现函数，export一个个导出来
+比如:成绩，钱
 :::
 
-### 2. 挂路由
+从我的视角看，两家老板都很好，但是如果从她们的视角看对方，可能结论会不一样，毕竟是竞争对手，不过无所谓了，那些不是我该考虑的
 
-- 代码示例:
-
-1. `src/route/sysinfo.ts`
-
-```ts
-import { Router } from 'express'
-import { getCpuInfo } from '../servers/sysinfo.js'
-
-const router = Router()
-
-router.get('/cpu', async (_req, res, next) => {
-  try {
-    res.json(await getCpuInfo())
-  } catch (err) {
-    next(err)
-  }
-})
-```
-
-2. `src/router/index.ts`
-
-```ts
-import { Router } from 'express'
-import systemRouter from './sysinfo.js'
-
-const router = Router()
-router.use('/system', systemRouter)
-export default router
-```
-
-3. `src/index.ts`
-
-```diff
-+ import router from './router/index.js'
-
-+ app.use('/api', router)
-```
-
-::: tip
-这里`sysinfo.ts`所有需要接口的函数,自己`router.<方法>('router',handleFn)`挂载到`router`,然后统一挂载到`system`上,然后在`index.ts`挂载到`/api`
-- /api/system/cpu
-:::
-
-- 这里最终挂载的路径是:
-
-```console
-localhost:3000/api/system/cpu
-```
-
-- 访问这个地址获取到的结果
-
-```json
-{
-  "cpuBrand": "Gen Intel® Core™ i7-13650HX",
-  "cpuCores": 20,
-  "cpuLoad": 7.66576030119222
-}
-```
+> 记录于2026-11-22，东北电力大学，东阶教学楼

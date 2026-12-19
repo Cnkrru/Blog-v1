@@ -1,191 +1,122 @@
 ---
-order: 8
-title: typescript-代码规范工具配置
-date: 2026-10-30
-category: typescript
-tags: [typescript]
-description: 记录ts的代码规范工具的配置
-keywords: typescript.代码规范工具
+order: 7
+title: blog-4-vue-router的使用方法
+date: 2026-11-06
+category: 前端
+tags: [blog, vue, vue-router]
+description: 记录vue-router的使用方法
+keywords: vue
 ---
 
 ## 简介
 
-从js转为ts,一方面是为了类型，另一方面是为了ts的代码规范工具，ts的代码规范工具比较好用
+> vue-router是vue官方推出的路由插件
 
-## 配置步骤
-
-### 1. 确定代码规范工具对应的typescript版本
-
-```sh
-npm i -D typescript@~6.0.3
-```
+- 官网地址:[https://router.vuejs.org/zh/](https://router.vuejs.org/zh/)
 
 ::: tip
-这一步是因为笔者原本安装的是7.0+的版本，需要的代码规范工具不支持7.0以上的版本
+笔者这里记录的使用方法并不全面，笔者用到了哪些，就会在这篇文章记录哪些，多余的笔者不学，也不记录
 :::
 
-### 2. 安装代码规范工具
+## 使用方法
+
+### 1. 安装依赖
 
 ```sh
-npm i -D eslint @eslint/js typescript-eslint globals prettier
+npm install vue-router
 ```
 
-- elint
-- typescript-eslint
-- globals
-- prettier
-
-### 3. 创建并配置各个配置文件
-
-#### 1. eslint配置文件
-
-- 在根目录创建`eslint.config.mjs`
-
-```mjs
-import js from '@eslint/js'
-import tseslint from 'typescript-eslint'
-import globals from 'globals'
-
-export default tseslint.config(
-  // 产物和迁移文件不检查
-  { ignores: ['dist', 'drizzle'] },
-
-  // 基础推荐规则
-  js.configs.recommended,
-
-  // TypeScript 推荐规则
-  ...tseslint.configs.recommended,
-
-  {
-    // 后端：Node 环境
-    files: ['server/**/*.{js,mjs,cjs,ts}'],
-    languageOptions: {
-      globals: globals.node,
-    },
-    rules: {
-      // 未使用变量报错，_ 开头的参数放行
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
-      // 配合 tsconfig 的 verbatimModuleSyntax，强制 import type
-      '@typescript-eslint/consistent-type-imports': 'error',
-      // 服务端允许打日志
-      'no-console': 'off',
-    },
-  },
-
-  {
-    // 前端：浏览器环境，纯 JS
-    files: ['web/**/*.js'],
-    languageOptions: {
-      globals: globals.browser,
-    },
-  },
-
-  {
-    // 测试脚本：Node 环境，console/process 等全局变量在这里声明
-    files: ['test/**/*.{js,mjs,cjs}'],
-    languageOptions: {
-      globals: globals.node,
-    },
-  },
-)
-```
-
-::: tip
-这个不要照搬，最好看一下笔者的配置
-1. 忽视构建产物(不检查构建产物的代码规范问题)
-2. 使用JavaScript默认的规则
-3. 使用typescript默认的规则
-4. 后端部分的配置
-5. 前端部分的配置
-  - 如果是前后端分离，前端项目自己管自己的eslint配置文件，不需要在后端配置文件里配置
-6. 测试部分的配置
-  - 这三部分，主要改一下files对应的路径，按照你的项目的实际情况改，然后就是languageOptions的环境配置也按照你实际的情况改
+::: info
+一般在初始化vue项目时会询问是否添加这个组件，一般都会添加，还会顺带生成对应的配置文件
 :::
 
-#### 2. prettier配置文件
+### 2. 创建配置文件
 
-- 在根目录创建`.prettierrc.json`文件
+::: filetree
+- src/ | 源码文件夹
+    - router/ | 路由配置文件夹
+        - index.ts | 路由配置文件
+:::
 
-```json
-{
-  "$schema": "https://json.schemastore.org/prettierrc",
-  "semi": false,
-  "singleQuote": true,
-  "printWidth": 100
-}
+::: info
+用vue官方初始化指令初始化时也是这个结构
+:::
+
+### 3. 修改配置文件
+
+```ts
+import { createRouter, createWebHistory } from 'vue-router'
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes: [
+    {
+      path: '/',
+      name: 'home',
+      component: HomeView,
+    },
+    {
+      path: '/about',
+      name: 'about',
+      // route level code-splitting
+      // this generates a separate chunk (About.[hash].js) for this route
+      // which is lazy-loaded when the route is visited.
+      component: () => import('../views/AboutView.vue'),
+    },
+  ],
+})
+
+export default router
 ```
 
-#### 3. prettier忽视文件
+- 以上是vue官方脚手架初始化的配置文件
 
-- 在根目录创建`.prettierignore`文件
+1. createWebHistory
+   - 笔者暂时不知道是干什么的
+2. routes数组
+   - 配置路由
+   - path,name,component三个字段
+     - path对应平时看网页时地址栏的内容
+     - component对应页面类vue组件
+3. 最后导出配置
 
-```text
-dist
-drizzle
-node_modules
-app.db
-package-lock.json
-```
+::: info
+当前版本，vue项目默认将页面类vue组件放在`src/views`处
+:::
 
-#### 4. 修改package.json
+### 4. 挂载插件
 
-- 在`scripts`部分补充四个配置
+#### 1. main.ts里导入router
 
 ```diff
-+    "lint": "eslint .",
-+    "lint:fix": "eslint . --fix --cache",
-+    "format": "prettier --write --no-error-on-unmatched-pattern server web",
-+    "format:check": "prettier --check --no-error-on-unmatched-pattern server web"
++ import router from ./router/index.js
 ```
 
-#### 5. 配置editconfig
+#### 2. main.ts里挂载router
 
-- 在根目录创建`.editorconfig`
-
-```text
-[*.{js,jsx,mjs,cjs,ts,tsx,mts,cts,vue,css,scss,sass,less,styl}]
-charset = utf-8
-indent_size = 2
-indent_style = space
-insert_final_newline = true
-trim_trailing_whitespace = true
-end_of_line = lf
-max_line_length = 100
+```diff
++ app.use(router)
 ```
 
-#### 6. 配置vscode
+### 5. vue组件内使用
 
-- 创建`.vscode`文件夹
+::: info
+vue组件内需要用vue-router内置组件router-link配合使用
+router-link需要配置to属性使用
+:::
 
-##### 1. 配置extensions.json
+#### 代码示例
 
-- 创建`.vscode/extensions.json`
-
-```json
-{
-  "recommendations": [
-    "dbaeumer.vscode-eslint",
-    "EditorConfig.EditorConfig",
-    "esbenp.prettier-vscode"
-  ]
-}
+```vue
+<router-link to="/postlist" class="nav-element">{{ refText.navPost }}</router-link>
+<router-link to="/about" class="nav-element">{{ refText.navAbout }}</router-link>
+<router-link to="/category" class="nav-element">{{ refText.navArchive }}</router-link>
+<router-link to="/tag" class="nav-element">{{ refText.navTag }}</router-link>
+<router-link to="/photo" class="nav-element">{{ refText.navPhoto }}</router-link>
+<router-link to="/link" class="nav-element">{{ refText.navLink }}</router-link>
+<router-link to="/setting" class="nav-element">{{ refText.navSetting }}</router-link>
 ```
 
-##### 2. 配置settings.json
-
-- 创建`.vscode/settings.json`
-
-```json
-{
-  "editor.codeActionsOnSave": {
-    "source.fixAll": "explicit"
-  },
-  "editor.formatOnSave": true,
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
-  "js/ts.tsdk.path": "node_modules/typescript/lib"
-}
-```
-
-::: tip
-如果配置完之后发现有问题，比如`console.log() is not defined`，先跑一下，看看是代码问题还是配置问题
+::: info
+该实例是笔者博客的导航栏，`{{}}`在这里是用来做多语言了
 :::

@@ -1,184 +1,137 @@
 ---
-order: 4
-title: hugoTheme-hello-开发记录
-date: 2026-10-20
+order: 3
+title: blog-1-站点年龄组件
+date: 2026-10-24
 category: 前端
-tags: [hugo, blog]
-description: 记录按照自己博客的样式，给hugo做一个主题
-keywords: hugoTheme_hello
+tags: [blog, JavaScript]
+description: 记录blog页脚的组件——siteage的做法
+keywords: blog,siteage
 ---
 
-## 简介
+## 建站时长(siteage)
 
-- 站主最开始接触编程，是从`hexo`(一个js写的ssg)搭建blog开始，后来又接触了`hugo`(一个go写的ssg),由这两个，站主在学了py后，接触了前端，做的第一个网站也是这个博客，现在博客完工，正好将这个博客的改成hugo的主题
+建站时长需要用JS内置的Date库，这里笔者不具体说有哪些函数了，笔者也只是用到了学过一次，知道有这个库，有印象
 
-- 由于hugo主题开发站主只做一次，以后可能会给其他SSG开发主题，所以这里只写一篇md，站主尽量分段清晰些，方便读者学习hugo这个SSG的使用以及主题开发
-
-- 本次开发，站主也会借助AI辅助开发，因为本身大部分代码已经写好，只需要把等效部分转移过去就行，所有代码，站主均会review，hello这个主题请放心使用
-
----
-
-## 安装hugo
-
-- [官网网址](https://github.com/gohugoio/hugo/releases/tag/v0.168.0)
-- 下载好后，需要把这个exe的路径配置在环境变量里
-  - CLI(命令行工具):hugo.exe是一个CLI(命令行工具)，Windows的设置里可以配置环境变量，环境变量是专门给Windows自带的shell解释器cmd/ps挂载子CLI的地方
-  - shell解释器:shell是一种解释性语言，用于与系统交互，常用于服务器运维，这里Windows的cmd和ps并不是标准的shell解释器，对应代码也与标准的shell语言有所不同，但是挺像的
+- Date库MDN文档:[https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Date](https://developer.mozilla.org/zh-CN/docs/Web/JavaScript/Reference/Global_Objects/Date)
+  - 关于这个库，笔者记得有几组函数
+    - `get` -> 获取时间
+    - `set` -> 设置时间
+    - `to` -> 转换时间
 
 ::: tip
-这个站主以后可能会出一个视频来教一下如何配置
+get类函数获取到的年月日时分秒，是从UNIX时间戳起始时间(1970.0.0 00:00:00)开始算的,得到的不是从起始时间开始的计时，而是1970年的，所以不能直接用get类函数,如果想要年月的话，可以用别的库,不过对于建站时长这个组件来说，年月没必要，10年也不过3650+-2(3)而已，100年也才上万，谁能活那么久呢
 :::
 
----
+### 建站时长代码
 
-## 初始化项目
+1. vue部分代码
 
-### 1. 创建新项目
+```vue
+<script setup lang="ts">
+import Clock from '../icon/Clock.vue'
+import { onMounted } from 'vue'
+import { refWebage, webageStart } from '@/composables/pfooter.ts'
+onMounted(() => {
+  webageStart()
+})
+</script>
 
-```sh
-hugo new site <site_name>
-cd <site_name>
+<template>
+  <div class="webage"><Clock class="icon" />{{ refWebage }}</div>
+</template>
+
+<style scoped>
+.webage {
+  width: 80%;
+  height: fit-content;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-sm);
+
+  border-radius: var(--radius-full);
+  border: var(--border-width) solid color-mix(in srgb, var(--g-color) 25%, transparent);
+  padding: var(--space-sm);
+
+  background: color-mix(in srgb, var(--g-color) 15%, transparent);
+  color: var(--g-text);
+}
+
+@media (max-width: 480px) {
+  .webage {
+    width: 90%;
+    font-size: 0.9em;
+  }
+}
+</style>
 ```
 
-### 2. 创建新主题
+2. typescript部分代码
 
-```sh
-hugo new theme <theme_name>
+```ts
+import { ref } from 'vue'
+
+export const refWebage = ref('')
+let timer: ReturnType<typeof setInterval> | null = null
+export const webageTick = () => {
+  const initDate: number = Number(new Date('2026-10-04'))
+  const currentDate: number = Number(new Date())
+  const diffTime: number = currentDate - initDate
+
+  const totalSeconds = Math.floor(diffTime / 1000)
+  const days = Math.floor(totalSeconds / 86400)
+  const hours = Math.floor((totalSeconds % 86400) / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const seconds = totalSeconds % 60
+
+  refWebage.value = `本博客已运行: ${days} 天 ${hours} 时 ${minutes} 分 ${seconds}秒`
+}
+
+export const webageStart = () => {
+  if (timer) return
+  webageTick()
+  timer = setInterval(webageTick, 1000)
+}
 ```
 
-### 3. 启用新主题
+1. `const initDate: number = Number(new Date('2026-10-04'))`
+   - 创建初始时间
+2. `const currentDate: number = Number(new Date())`
+   - 获取当前时间
+3. `const diffTime: number = currentDate - initDate`
+   - 算出差值时间
+4. `const totalSeconds = Math.floor(Math.max(diffTime, 0) / 1000)`
+   - 获取秒数,把毫秒部分去掉
+5. 分别计算出日，时，分，秒
 
-```sh
-echo "theme = '<theme_name>'" >> hugo.toml
+```ts
+const days = Math.floor(totalSeconds / 86400)
+const hours = Math.floor((totalSeconds % 86400) / 3600)
+const minutes = Math.floor((totalSeconds % 3600) / 60)
+const seconds = totalSeconds % 60
+```
+
+6. `refWebage.value = 本博客已运行: '${days} 天 ${hours} 时 ${minutes} 分 ${seconds}秒'`
+   用vue的`{{}}`语法配合`ref`变量，渲染出来
+
+7. setInterval循环
+
+```ts
+export const webageStart = () => {
+  if (timer) return
+  webageTick()
+  timer = setInterval(webageTick, 1000)
+}
 ```
 
 ::: tip
-这里其实你自己去hugo.toml里手改一下对应配置就行，都一样
+这里`new Date()`函数获取到的是UNIX时间戳,不是直接算出来两者之间差的年月日，时分秒,difftime获取的是毫秒
+
+这里的refWebage接收的字符串应该用反引号包裹,这里因为md->html的限制，用了单引号
 :::
-
-### 4. 启动预览服务
-
-```sh
-hugo server
-```
-
-- 效果图(默认主题)
-  ![效果图](https://cdn.jsdelivr.net/gh/cnkrru/static/blog/postImg/post-3/hugotheme.png)
-
-### 5. 文件夹结构
-
-::: filetree
-- archetypes/ | 原型模板
-  - default.md
-- assets/ | 待编译资源
-- content/ | 站点内容
-- data/ | 站点数据
-- i18n/ | 多语言文案
-- layouts/ | 站点模板
-- static/ | 静态文件
-- themes/ | 主题目录
-  - hello/ | 要写的主题
-    - archetypes/
-      - default.md
-    - assets/
-      - css/
-        - main.css
-      - js/
-        - main.js
-    - content/
-      - _index.md
-      - posts/
-        - _index.md
-        - post-1.md
-        - post-2.md
-        - post-3/
-          - bryce-canyon.jpg
-          - index.md
-    - data/
-    - i18n/
-    - layouts/
-      - _partials/
-        - head/
-          - css.html
-          - js.html
-        - footer.html
-        - head.html
-        - header.html
-        - menu.html
-        - terms.html
-      - baseof.html
-      - home.html
-      - page.html
-      - section.html
-      - taxonomy.html
-      - term.html
-    - static/
-      - favicon.ico
-    - hugo.toml
-- hugo.toml | 站点配置
-- public/ | 构建产物
-  - categories/
-    - index.html
-    - index.xml
-  - css/
-    - main.css
-  - js/
-    - main.js
-    - main.js.map
-  - posts/
-    - index.html
-    - index.xml
-    - post-1/
-      - index.html
-    - post-2/
-      - index.html
-    - post-3/
-      - bryce-canyon.jpg
-      - index.html
-  - tags/
-    - blue/
-      - index.html
-      - index.xml
-    - green/
-      - index.html
-      - index.xml
-    - red/
-      - index.html
-      - index.xml
-    - index.html
-    - index.xml
-  - favicon.ico
-  - index.html
-  - index.xml
-  - sitemap.xml
-- .hugo_build.lock
-:::
-
----
-
-## hugo与该blog项目的联系
 
 ::: info
-hugo-theme-hello本身基于站主这个blog，可能会做一些取舍，站主的blog是基于vue+一些第三方库
-
-vue和hugo有一些相似之处，在下文会介绍
-
-该blog的部分功能hugo内置，可以等效替换，在下文会介绍
+1. Math.floor(number),在这里是向下取整(floor:地板，地面，数学含义:向下取整)
+2. setInterval(handleFunction,timeNum),timeNum(1 -> 1ms)
 :::
-
-### hugo自带功能(部分等效blog的功能)
-
-1. 元数据解析,blog项目用的是`grey-matter`,将md的元数据与正文分别输出到json的一个子字典的不同字段
-2. chroma高亮,blog项目用的是`shiki`,`chroma`是go生态的语法高亮库
-3. rss,sitemap,blog项目用的是`vite-ssg-sitemap`
-4. ssg,blog项目用的是`vite-ssg`
-5. md->html,blog项目用的是`markdown-it`
-6. 标题锚点,blog用的是`markdown-it`的插件
-7. 分页,blog用的是笔者自己写的,把post.json的数据清洗,切分,然后每一个列表子页面对应一个切片
-
-### 需要笔者自己迁移过来的功能
-
-1. 音乐播放,原blog项目使用的是howler+自己写的UI
-2.
-
-### hugo与vue

@@ -1,134 +1,143 @@
 ---
-order: 3
-title: express-2-drizzle+sqlite配置
-date: 2026-10-19
-updated: 2026-11-08
-category: 后端
-tags: [express]
-description: 记录给ts项目配置drizzleORM和sqlite数据库
-keywords: express
+order: 2
+title: typescript-1-项目初始化
+date: 2026-10-18
+category: typescript
+tags: [node, npm]
+description: 记录JavaScript初始化流程
+keywords: typescript
 ---
 
-## 配置drizzle
+## 一、初始化项目
 
-### 1. 安装依赖
+### 1. 初始化JavaScript项目
+
+```console
+$ npm init
+
+package name: (server) spback
+version: (1.0.0)
+description: serverPanel backend
+entry point: (index.js)
+test command: test
+git repository:
+keywords: serverPanel
+author: Cnkrru
+license: (ISC) MIT
+type: (commonjs) module
+```
+
+这里笔者只取了需要自己填写的配置
+
+1. 包名
+2. 版本号
+3. 描述
+4. 入口文件
+5. 测试指令(这个后续增添编辑器有提示)
+6. git仓库(留空)
+7. 关键词
+8. 作者
+9. 开源协议
+10. 类型(这里笔者选的是ESM,CommonJs现在大家不怎么用)
+
+- 生成的配置文件
+
+```json
+{
+  "name": "spback",
+  "version": "1.0.0",
+  "description": "serverPanel backend",
+  "main": "index.js",
+  "scripts": {
+    "test": "test"
+  },
+  "keywords": ["serverPanel"],
+  "author": "Cnkrru",
+  "license": "MIT",
+  "type": "module"
+}
+```
+
+### 2. 安装typescript
 
 ```sh
-npm install drizzle-orm better-sqlite3
-npm install -D drizzle-kit @types/better-sqlite3
+npm install typescript
 ```
 
 ::: tip
-这里笔者用的数据库是SQLite，其他的暂时没用过
-
-sqlite驱动用的是better-sqlite3，而不是node官方库node:sqlite(截止到这篇文章发布那天,node:sqlite还是处于测试阶段)
+看个人情况，不喜欢写ts，不用也挺好
 :::
 
-### 2. 定义表结构
-
-- 在src/db下创建一个表结构文件`schema.ts`,定义表结构
-- 这里定义了一个users表，id，name，email，，createdAt几列
-
-```ts
-import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core'
-
-export const users = sqliteTable('users', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  name: text('name').notNull(),
-  email: text('email').notNull().unique(),
-  createdAt: integer('created_at', { mode: 'timestamp' }).$defaultFn(() => new Date()),
-})
-
-// 导出类型，路由里可以直接用
-export type User = typeof users.$inferSelect
-export type NewUser = typeof users.$inferInsert
-```
-
-### 3. 初始化drizzle
-
-- 在src/db下创建一个初始化文件`index.ts`,初始化drizzle实例
-
-```ts
-import { drizzle } from 'drizzle-orm/better-sqlite3'
-import Database from 'better-sqlite3'
-import * as schema from './schema.js'
-
-const sqlite = new Database('app.db')
-// 开启 WAL 模式，提升并发读性能（可选但推荐）
-sqlite.pragma('journal_mode = WAL')
-
-export const db = drizzle(sqlite, { schema })
-```
-
-### 4. 修改drizzle配置文件
-
-- 在项目根目录创建`drizzle.config.ts`
-
-```ts
-import { defineConfig } from 'drizzle-kit'
-
-export default defineConfig({
-  // 数据库类型
-  dialect: 'sqlite',
-  // 表结构位置
-  schema: './src/db/schema.ts',
-  // 输出位置drizzle文件夹
-  out: './drizzle',
-  dbCredentials: {
-    // 数据库路径及名字
-    url: './app.db',
-  },
-})
-```
-
-### 5. 生成迁移文件
-
-- 运行`npx drizzle-kit generate`
-
-```console
-$ npx drizzle-kit generate
-No config path provided, using default 'drizzle.config.ts'
-Reading config file 'D:\__projects\express\drizzle.config.ts'
-1 tables
-users 4 columns 1 indexes 0 fks
-
-[✓] Your SQL migration file ➜ drizzle\0000_outgoing_mandrill.sql 🚀
-```
-
-- 这个指令会在`drizzle/`下生成几个文件，json和sql
-
-### 6. 创建数据库
-
-- 运行`npx drizzle-kit migrate`
-
-```console
-$ npx drizzle-kit migrate
-No config path provided, using default 'drizzle.config.ts'
-Reading config file 'D:\__projects\express\drizzle.config.ts'
-```
-
-- 这里说没配置路径，用了配置文件默认的路径的位置，直接在根目录生成了一个`app.db`
-
-## SQLite
-
-> 这里用的数据库是SQLite,所以在这里记录一些相关的内容
-
-- 官网地址:[https://sqlite.org/index.html](https://sqlite.org/index.html)
-
-### VSCODE插件
-
-`sqlite viewer`这个插件能点击`.db`文件直接查看内容
-
-### drizzle内置sqlite操作工具
-
-- 一个网页端调试工具
+### 3. 初始化ts配置并简单修改一下
 
 ```sh
-npx drizzle-kit studio
+npx tsc --init
 ```
 
-会提示访问:
+- 会在根目录生成tsconfig.json
+- "rootDir": "./src"
+- "outDir": "./dist"
+  - 这两个注释解开,源码目录以及构建产物输出目录
+- "lib": ["esnext"]
+- "types": ["node"]
+  - 这两个注释解开,限定环境为node，不导入DOM库
 
-```console
-https://local.drizzle.studio/
+### 4. 修改`package.json`
+
+```diff
+- "main": "index.js"
++ "main": "dist/index.js"
 ```
+
+```diff
+- "test": "test"
++ "build": "tsc",
++ "start": "node dist/index.js",
++ "dev": "tsc --watch"
+```
+
+---
+
+## 二、hello world
+
+### 1. 在`src`文件夹下创建`index.ts`
+
+```ts
+console.log('hello world')
+```
+
+### 2. 运行项目
+
+```sh
+npm start // 在package.json里配置了start命令
+```
+
+---
+
+## 三、热重载
+
+### 1. 安装tsx
+
+- 官网文档地址:[https://tsx.hirok.io/](https://tsx.hirok.io/)
+
+```sh
+npm install -D tsx
+```
+
+::: info
+- node的增强,直接将node指令的`node`替换成`tsx`即可
+- 支持热重载(watch模式),自动重新运行更新的ts文件
+- 支持直接运行ts文件,而不需要编译为js再运行
+- 通过`npx`执行
+:::
+
+- npx官方文档地址:[https://docs.npmjs.com/cli/v12/commands/npx](https://docs.npmjs.com/cli/v12/commands/npx)
+
+### 2. 修改`package.json`
+
+```diff
+- "dev": "tsc --watch"
++ "dev": "tsx watch src/index.ts"
+```
+
+---

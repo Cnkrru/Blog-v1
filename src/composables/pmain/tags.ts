@@ -7,7 +7,6 @@ export const tagSet = ref(new Set<string>())
 export const tagList = ref<CleanData[]>([])
 export const tags: CleanData[] = []
 
-// 打标核心：编译期数据已就绪，直接取用
 const tagBuild = () => {
   tags.splice(0, tags.length, ...postData)
 
@@ -16,7 +15,6 @@ const tagBuild = () => {
   })
 }
 
-// setup 期填充，SSG 产物直接带标签云
 export const tagInit = () => {
   tagBuild()
 }

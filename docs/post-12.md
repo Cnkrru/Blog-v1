@@ -1,53 +1,140 @@
 ---
-order: 13
-title: 东电-1-面包店
-date: 2026-11-22
-category: 随笔
-tags: [东电]
-description: 记录在东电上大学的一些事情
-keywords: 东北电力大学
+order: 12
+title: WindowsOS-4-go开发环境配置
+date: 2026-12-05
+category: WindowsOS
+tags: [Windows, go]
+description: 记录Windows上配置go开发环境的方法
+keywords: Windows，go
 ---
 
 ## 简介
-简单记录一些关于东电(东北电力大学)旁边两家面包店的事情
+go是一种编译型语言，它由谷歌开发，自带内存回收机制，性能弱于C/C++/rust这些没有内存回收的语言(内存回收消耗一些性能)，优点在于编译快，语法简单
+
+个人感觉像是编译性语言里的python，目前国内逐渐从Java转向go
+
+Java和go性能在同一量级，Java运行在Java虚拟机(JVM)上，内存占用大，但是生态成熟，开发速度快
+
+go直接编译为机器码，支持交叉编译，编译产物小，运行占用内存小，不过语言较新，不到20年，生态不是特别强，不过有大厂(谷歌，字节等)支持，发展迅速
 
 ## 详细
-东电新老校区中间的区域，两家面包店挺好，一个叫"二元面包店",一个叫"甜品格格"
+go语言配置极其简单，和安装一个软件一样，不用管环境变量，安装程序自动配置  
+> go语言官网:[go官网首页](https://golang.google.cn/)  
+> go编译器下载页:[go编译器下载页](https://golang.google.cn/dl/)
 
-两家都不错，没什么高下之分
+### 1. 安装
+按照如下图片步骤做就行
+1. 首页
+![go官网首页](https://cdn.jsdelivr.net/gh/cnkrru/static/blog/postImg/post-12/go-1.png)
+2. 下载页
+![go下载页](https://cdn.jsdelivr.net/gh/cnkrru/static/blog/postImg/post-12/go-2.png)
+> 大多数人是Windows 64位，选`go1.27.4.windows-amd64.msi`
+3. 欢迎页
+![go安装向导](https://cdn.jsdelivr.net/gh/cnkrru/static/blog/postImg/post-12/go-install-1.png)
+4. 同意协议
+![go同意协议](https://cdn.jsdelivr.net/gh/cnkrru/static/blog/postImg/post-12/go-install-2.png)
+5. 选择go安装地址
+![go安装路径](https://cdn.jsdelivr.net/gh/cnkrru/static/blog/postImg/post-12/go-install-3.png)
+6. 安装
+![go安装进度](https://cdn.jsdelivr.net/gh/cnkrru/static/blog/postImg/post-12/go-install-4.png)
+7. 验证
+```sh
+go version
+```
+- 输出go编译器的版本
+也可以输入`go help`看go编译器CLI的旗标指令
 
-二元店的面包貌似最低价是二元，不过都不算贵，品类也挺丰富，回来拍张照片记录一下
+### 2. 初始化go项目
+初始项目需要用`go mod`
+#### 1. go mod介绍
+`go mod`是编译器自带项目管理与包管理工具，类似`npm`，由谷歌官方维护
 
-甜品格格那家店装修好一些，品类也挺丰富，之后也拍张照片记录一下
+输入`go mod`可以查看对应指令
 
-最开始去的是甜品格格那家，好像买了两组蛋挞和一盒蝴蝶状的饼干，都挺好吃，蛋挞的鸡蛋味不太明显(和二元店比)，可能被其他味道盖住了，蝴蝶状的饼干，头两回吃感觉挺不错，但是感觉吃多了就有点腻了
+| 命令 | 用途 |
+|---|---|
+| `init` | 在当前目录初始化新模块，建项目第一步 |
+| `tidy` | 按代码里的 `import` 增删依赖，日常最常用 |
+| `download` | 把依赖下载到本地模块缓存 |
+| `graph` / `why` | 排查依赖版本与来源 |
+| `vendor` | 把依赖复制进项目 `vendor/`，便于离线或可复现构建 |
+| `edit` / `verify` | 脚本化修改 `go.mod`、校验依赖内容 |
 
-后来有一段时间中午懒得去食堂吃饭，又不想点外卖，就去试了试二元店的面包，这个店装修简单，面包味道都不错，第一次吃这个店的蛋挞，有一种比较浓的蛋味儿，和以前吃过的感觉不一样，每次去买俩面包，花个7块左右，感觉也还行，不过后来感觉面包实在不顶饿，去的少了
+#### 2. go mod初始化项目
+- 在项目文件夹下打开`powershell/git`，输入:
+```sh
+go mod init <module_path>
+```
 
-把面包当午饭那段时间，几乎天天去二元面包店，那家老板后来认识我了，有时候卖我面包还会顺带多拿一个，人很热情
+- 终端输出:
+```console
+$ go mod init firstGo
+go: creating new go.mod: module firstGo
+```
+> 参数是模块路径：本地练习可以随便写，发布到仓库时写`github.com/用户名/项目名`
 
-有一次晚上，忘记什么事，感觉很难过，快哭出来了，就去新老交界买吃的，去到甜品格格那一家，忘记买了什么，只记得那个店员大概看出来我很难过，我买完东西，她问我要不要麻薯(一种甜点)，免费送我俩，当时并没有要，不过心里觉得她人挺好，心里也好受些
-
-这两天又去甜品格格那家，店员问我要不要蛋糕的边角料，有一大包，我问价格，人家说大约两块吧，当时挺震惊的，她算了一下，8块一斤，最后收了我3块8，确实挺好的，感觉抵得上两个面包的量，但是价格却很便宜，而且也不会说有卫生问题之类的，那家店我记得外面能看到做蛋糕的地方的全貌
-
-暂时就记录到这里，文笔不咋样，长这么大语文没好过
-
-现在时常觉得“仗义每是屠狗辈，负心多是读书人”这句话挺对的
-
-倒不是谁对谁错，谁好谁坏，读书人，这里只谈个人理解，读书读多了，事事都要权衡利弊，凡事都像是做交易，倒00不如“屠狗辈”真性情
-
-:::tip
-这里不是说“读书人”是错的，“屠狗辈”是对的
-
-个人认为，权衡利弊在解决问题时快速有效，“仗义”可能误事
-
-但是人又不能只看利益
-
-其实遇到的事情多了后，我也慢慢意识到:人们总是用可以量化的东西来评判人的全部，而时常忽略那些难以量化的部分(或许是可量化的来代替了)
-
-比如:成绩，钱
+- 文件结构:
+:::filetree
+- env/ | 项目文件夹(先前自己创建的)
+  - go.mod | 指令初始化的文件
 :::
 
-从我的视角看，两家老板都很好，但是如果从她们的视角看对方，可能结论会不一样，毕竟是竞争对手，不过无所谓了，那些不是我该考虑的
+#### 3. hello world
+1. 在项目文件夹下创建`main.go`,写入:
+```go
+package main
 
-> 记录于2026-11-22，东北电力大学，东阶教学楼
+import "fmt"
+
+func main() {
+    fmt.Println("hello")
+}
+```
+2. 运行
+```sh
+go run .
+```
+- go文件在vscode里也可以直接运行：安装`Code Runner`插件，或直接用 Go 官方插件运行/调试；Go 已在 PATH 时不需要再配置编译器路径
+- 其实还是编译了，不过产物落在系统临时目录(`%TEMP%`)，执行结果再输出到 vscode 终端
+3. 编译
+```sh
+go build
+```
+> 编译后会出现`firstGo.exe`，名字取模块路径最后一段，和文件夹名无关
+
+:::filetree
+- env/ | 项目文件夹(先前自己创建的)
+  - go.mod | 指令初始化的文件
+  - main.go | 主程序
+  - firstGo.exe | 编译出的二进制产物
+:::
+
+#### 4. 包管理
+1. 安装依赖
+```sh
+go get <package_name>
+```
+- 比如:
+```sh
+go get github.com/google/uuid
+```
+- 终端输出:
+```console
+$ go get github.com/google/uuid
+go: downloading github.com/google/uuid v1.6.0
+go: added github.com/google/uuid v1.6.0
+```
+- 之后用`go mod tidy`按代码里的`import`增删依赖
+2. 文件结构
+:::filetree
+- env/ | 项目文件夹(先前自己创建的)
+  - go.mod | 指令初始化的文件
+  - main.go | 主程序
+  - firstGo.exe | 编译出的二进制产物
+  - go.sum | 依赖校验和
+:::
+3. 查看依赖
+```sh
+go list -m all
+```
+- 会输出主模块和全部依赖的模块路径与版本

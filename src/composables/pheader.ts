@@ -77,6 +77,8 @@ let player: HTMLAudioElement | null = null
 let timer: ReturnType<typeof setInterval> | null = null
 // 连续加载失败计数。所有歌曲都加载不通时用它止损，避免 error 事件无限切歌
 let loadFailCount = 0
+// 本次加载是否应当播放：失败续切时沿用，避免预载失败反而触发自动播放
+let autoplayIntent = false
 
 export const musicList = ref<Song[]>(MUSIC_LIST) //歌曲列表
 export const musicIndex = ref(0) // 歌曲索引
@@ -91,15 +93,20 @@ export const isLoading = ref(false) // 是否加载
 export const isLoadFailed = ref(false) // 是否加载失败
 
 export const currentMusic = computed(() => musicList.value[musicIndex.value]) // 当前歌曲
-export const progress = computed(() => (duration.value ? musicTime.value / duration.value : 0)) // 播放进度
+export const progress = computed(() => {
+  if (!duration.value) return 0
+  const p = musicTime.value / duration.value
+  return Number.isFinite(p) ? Math.min(1, Math.max(0, p)) : 0
+}) // 播放进度
 
 /*
  * id:时间规范化函数
- * fn:规范显示时间
+ * fn:规范显示时间，非法值按 0 处理
  */
 export const formatTime = (time: number) => {
-  const min = Math.floor(time / 60)
-  const s = Math.floor(time % 60)
+  const t = Number.isFinite(time) && time > 0 ? time : 0
+  const min = Math.floor(t / 60)
+  const s = Math.floor(t % 60)
   return `${min}:${s < 10 ? '0' : ''}${s}`
 }
 
@@ -160,6 +167,7 @@ export const musicUnmount = () => {
 export const musicMount = (song: Song, autoplay: boolean) => {
   musicUnmount()
   if (!song.audio) return
+  autoplayIntent = autoplay
   musicTime.value = 0
   duration.value = 0
   isLoading.value = true
@@ -173,28 +181,35 @@ export const musicMount = (song: Song, autoplay: boolean) => {
 
   // 元数据就绪即可拿到时长，不必等 canplaythrough
   audio.addEventListener('loadedmetadata', () => {
-    duration.value = Math.ceil(audio.duration * 10) / 10
+    // 已被后续实例替换，旧实例的迟到事件直接忽略
+    if (player !== audio) return
+    const d = audio.duration
+    duration.value = Number.isFinite(d) ? Math.round(d * 10) / 10 : 0
     isLoading.value = false
     loadFailCount = 0 // 加载成功即清零失败计数
   })
   // 开始播放
   audio.addEventListener('play', () => {
+    if (player !== audio) return
     isPlaying.value = true
     startProgressLoop()
   })
   // 暂停播放
   audio.addEventListener('pause', () => {
+    if (player !== audio) return
     isPlaying.value = false
     stopProgressLoop()
   })
   // 播放结束
   audio.addEventListener('ended', () => {
+    if (player !== audio) return
     isPlaying.value = false
     stopProgressLoop()
     nextMusic()
   })
   // 加载失败兜底
   audio.addEventListener('error', () => {
+    if (player !== audio) return
     isLoading.value = false
     // 每首歌都试过一轮仍失败则停下来，避免在坏源之间无限轮换
     loadFailCount += 1
@@ -203,7 +218,9 @@ export const musicMount = (song: Song, autoplay: boolean) => {
       console.error('[ERR]:音乐源全部加载失败，已停止自动切歌')
       return
     }
-    nextMusic()
+    // 沿用本次的播放意图：预载失败只换源，不会突然开始播放
+    const next = (musicIndex.value + 1) % musicList.value.length
+    switchMusic(next, autoplayIntent)
   })
 
   audio.src = song.audio
@@ -215,6 +232,14 @@ export const musicMount = (song: Song, autoplay: boolean) => {
   }
 }
 
+// 内部切换：错误兜底也走这里，不重置失败计数，避免坏源之间无限轮换
+const switchMusic = (index: number, autoplay: boolean) => {
+  const target = musicList.value[index]
+  if (!target) return
+  musicIndex.value = index
+  musicMount(target, autoplay)
+}
+
 /*
  * fn:播放歌曲
  * des:切换索引并挂载对应歌曲的音频实例
@@ -223,10 +248,8 @@ export const musicMount = (song: Song, autoplay: boolean) => {
  * return：无
  */
 export const loadMusic = (index: number, autoplay: boolean) => {
-  const target = musicList.value[index]
-  if (!target) return
-  musicIndex.value = index
-  musicMount(target, autoplay)
+  loadFailCount = 0 // 主动换歌重新给每首歌机会
+  switchMusic(index, autoplay)
 }
 
 /*
@@ -274,7 +297,11 @@ export const selectMusic = (index: number) => {
 }
 
 export const seek = (percent: number) => {
-  if (player && duration.value) player.currentTime = percent * duration.value
+  if (!player || !duration.value) return
+  // 与进度条保持同步：只改 currentTime 的话，暂停时时间文案不动、滑块也会被下次渲染弹回
+  const t = Math.min(duration.value, Math.max(0, percent * duration.value))
+  player.currentTime = t
+  musicTime.value = t
 }
 
 export const setVolume = (vol: number) => {

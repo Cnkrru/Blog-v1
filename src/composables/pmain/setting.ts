@@ -289,7 +289,7 @@ export const setOpacity = () => {
  */
 export const initOpacity = () => {
   const opacityInput = document.querySelector<HTMLInputElement>('.opacity-input')
-  const value = localStorage.getItem('opacity') ?? DEFAULT_OPACITY
-  opacity(value)
-  if (opacityInput) opacityInput.value = value
+  const opacityValue = localStorage.getItem('opacity') ?? DEFAULT_OPACITY
+  opacity(opacityValue)
+  if (opacityInput) opacityInput.value = opacityValue
 }
